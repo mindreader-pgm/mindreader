@@ -16,6 +16,8 @@ dependencies = [
 train = ["pandas>=2.1", "pyreadr>=0.5"]
 # End-to-end check of the extension in a real Chrome
 e2e = ["playwright>=1.45"]
+# LLM baseline (scripts/model/llm_baseline.py)
+llm = ["anthropic>=1.0"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.6"]
