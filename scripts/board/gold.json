@@ -1,0 +1,1006 @@
+{
+ "about": "Gold boards for scripts/board/evaluate.py. Written by hand from the raw HTML of each saved page with site-specific XPaths, without using the converter's output (held-out pages were labelled before the converter was run on them). Pages live under data/raw/web/ and are not redistributed; this file holds XPaths only. A list gives its items (ITEMS XPath) and fields (XPath relative to an item); a profile gives absolute XPaths. type is the column type a correct converter would assign (kinds.py vocabulary). re: is EXSLT regular expressions. The first 7 held-out pages were scored once and then became dev pages; 'heldout2' was labelled after the converter fixes that followed and before the converter was run on it.",
+ "pages": {
+  "cse_faculty_ko": {
+   "split": "dev",
+   "file": "cse_snu/ko_people_faculty.html",
+   "url": "https://cse.snu.ac.kr/ko/people/faculty",
+   "lists": [
+    {
+     "items": "//div[count(article)>=10]/article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//p[contains(@class,'text-neutral-500')]"
+      },
+      "lab": {
+       "type": "lab",
+       "xpath": ".//a[contains(@href,'/research/labs/')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": ".//p[re:test(., '\\d{3,4}-\\d{4}')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    },
+    {
+     "items": "//div[count(article)<10]/article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  "cse_faculty_en": {
+   "split": "dev",
+   "file": "cse_snu/en_people_faculty.html",
+   "url": "https://cse.snu.ac.kr/en/people/faculty",
+   "lists": [
+    {
+     "items": "//div[count(article)>=10]/article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": ".//p[re:test(., '\\d{3,4}-\\d{4}')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  "cse_emeritus": {
+   "split": "dev",
+   "file": "cse_snu/ko_people_emeritus-faculty.html",
+   "url": "https://cse.snu.ac.kr/ko/people/emeritus-faculty",
+   "lists": [
+    {
+     "items": "//article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  "cse_staff": {
+   "split": "dev",
+   "file": "cse_snu/ko_people_staff.html",
+   "url": "https://cse.snu.ac.kr/ko/people/staff",
+   "lists": [
+    {
+     "items": "//article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "office": {
+       "type": "office",
+       "xpath": ".//p[contains(.,'동')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": ".//p[re:test(., '\\d{3,4}-\\d{4}')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  "cse_labs": {
+   "split": "dev",
+   "file": "cse_snu/ko_research_labs.html",
+   "url": "https://cse.snu.ac.kr/ko/research/labs",
+   "lists": [
+    {
+     "items": "//li[contains(@class,'odd:bg-neutral-50')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "./span[1]//a"
+      },
+      "advisor": {
+       "type": "advisor",
+       "xpath": "./span[2]/a"
+      },
+      "office": {
+       "type": "office",
+       "xpath": "./span[3]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": "./span[4]"
+      }
+     }
+    }
+   ]
+  },
+  "cse_faculty_detail": {
+   "split": "dev",
+   "file": "cse_snu/ko_people_faculty_1.html",
+   "url": "https://cse.snu.ac.kr/ko/people/faculty/1",
+   "profile": {
+    "fields": {
+     "office": {
+      "type": "office",
+      "xpath": "//p[contains(.,'301동')]"
+     },
+     "phone": {
+      "type": "phone",
+      "xpath": "(//p[re:test(.,'^\\(02\\)')])[1]"
+     },
+     "email": {
+      "type": "email",
+      "xpath": "//a[starts-with(@href,'mailto:')]"
+     },
+     "url": {
+      "type": "url",
+      "xpath": "//a[contains(@href,'datalab')]"
+     },
+     "research": {
+      "type": "research",
+      "xpath": "//article[h3[contains(.,'연구 분야')]]//li"
+     },
+     "education": {
+      "type": "education",
+      "xpath": "//article[h3[contains(.,'학력')]]//li"
+     }
+    }
+   }
+  },
+  "cse_lab_detail": {
+   "split": "dev",
+   "file": "cse_snu/ko_research_labs_1.html",
+   "url": "https://cse.snu.ac.kr/ko/research/labs/1",
+   "profile": {
+    "fields": {
+     "office": {
+      "type": "office",
+      "xpath": "(//span[contains(.,'301동')])[1]"
+     },
+     "phone": {
+      "type": "phone",
+      "xpath": "(//span[contains(.,'880-')])[1]"
+     }
+    }
+   }
+  },
+  "books": {
+   "split": "dev",
+   "file": "other/books.html",
+   "url": "https://books.toscrape.com/",
+   "lists": [
+    {
+     "items": "//article[@class='product_pod']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//h3/a"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//p[@class='price_color']"
+      },
+      "stock": {
+       "type": "stock",
+       "xpath": ".//p[contains(@class,'instock')]"
+      }
+     }
+    }
+   ]
+  },
+  "quotes": {
+   "split": "dev",
+   "file": "other/quotes.html",
+   "url": "https://quotes.toscrape.com/",
+   "lists": [
+    {
+     "items": "//div[@class='quote']",
+     "fields": {
+      "quote": {
+       "type": "text",
+       "xpath": "./span[@class='text']"
+      },
+      "author": {
+       "type": "name",
+       "xpath": ".//small[@class='author']"
+      },
+      "tags": {
+       "type": "text",
+       "xpath": ".//a[@class='tag']"
+      }
+     }
+    }
+   ]
+  },
+  "wiki_companies": {
+   "split": "dev",
+   "file": "other/wiki_companies.html",
+   "url": "https://en.wikipedia.org/wiki/List_of_largest_companies_by_revenue",
+   "lists": [
+    {
+     "items": "(//table[contains(@class,'wikitable')])[1]//tr[td]",
+     "fields": {
+      "rank": {
+       "type": "number",
+       "xpath": "./th"
+      },
+      "name": {
+       "type": "name",
+       "xpath": "./td[1]"
+      },
+      "industry": {
+       "type": "text",
+       "xpath": "./td[2]"
+      },
+      "revenue": {
+       "type": "number",
+       "xpath": "./td[3]"
+      },
+      "profit": {
+       "type": "number",
+       "xpath": "./td[4]"
+      },
+      "employees": {
+       "type": "number",
+       "xpath": "./td[5]"
+      }
+     }
+    }
+   ]
+  },
+  "kaist_faculty": {
+   "split": "dev",
+   "file": "other/kaist_faculty.html",
+   "url": "https://cs.kaist.ac.kr/people/faculty",
+   "lists": [
+    {
+     "items": "(//ul[contains(@class,'item_box')])[1]/li",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//p[@class='name']"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//p[@class='depart']"
+      },
+      "office": {
+       "type": "office",
+       "xpath": ".//p[@class='text']"
+      },
+      "research": {
+       "type": "text",
+       "xpath": ".//p[@class='part']"
+      }
+     }
+    }
+   ]
+  },
+  "musinsa_ranking": {
+   "split": "dev",
+   "file": "shop/musinsa.html",
+   "url": "https://www.musinsa.com/main/musinsa/ranking?gf=A&storeCode=musinsa",
+   "lists": [
+    {
+     "items": "//div[starts-with(@class,'UIMultiColumn__Wrap')]/div[starts-with(@class,'UIProductColumn__Wrap')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[contains(@href,'/products/')]//p | .//a[contains(@href,'/products/')]//span[contains(@class,'line-clamp')])[1]"
+      },
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//div[starts-with(@class,'UIProductColumn__Price')]//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//div[starts-with(@class,'UIProductColumn__Price')]//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  "musinsa_search": {
+   "split": "dev",
+   "file": "shop/musinsa_search.html",
+   "url": "https://www.musinsa.com/search/goods?keyword=x",
+   "lists": [
+    {
+     "items": "//div[starts-with(@class,'UIStyleComponents__UIItemContainer')]",
+     "fields": {
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  "musinsa_home": {
+   "split": "dev",
+   "file": "shop/musinsa_home.html",
+   "url": "https://www.musinsa.com/main/musinsa/recommend?gf=A",
+   "lists": [
+    {
+     "items": "(//section[starts-with(@class,'UICarouselTwoRow__Wrap')])[1]//div[starts-with(@class,'UICarouselExternal__RowItem')]/div[starts-with(@class,'UIProductCarousel__Wrap')]",
+     "fields": {
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    },
+    {
+     "items": "(//section[starts-with(@class,'UICarouselTwoRow__Wrap')])[2]//div[starts-with(@class,'UICarouselExternal__RowItem')]/div[starts-with(@class,'UIProductCarousel__Wrap')]",
+     "fields": {
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  "musinsa_product": {
+   "split": "dev",
+   "file": "shop/musinsa_product.html",
+   "url": "https://www.musinsa.com/products/6908822",
+   "profile": {
+    "fields": {
+     "price": {
+      "type": "price",
+      "xpath": "(//div[starts-with(@class,'FixedArea__Container')]//span[re:test(.,'^[0-9,]+원$')])[1]"
+     },
+     "reviews": {
+      "type": "reviews",
+      "xpath": "//div[starts-with(@class,'ReviewSummary__Wrap')]//span[contains(.,'후기')]"
+     },
+     "품번": {
+      "type": "text",
+      "xpath": "//dt[.='품번']/following-sibling::dd[1]"
+     },
+     "시즌": {
+      "type": "text",
+      "xpath": "//dt[.='시즌']/following-sibling::dd[1]"
+     },
+     "누적판매": {
+      "type": "popularity",
+      "xpath": "//dt[.='누적판매']/following-sibling::dd[1]"
+     }
+    }
+   }
+  },
+  "coupang_campaign": {
+   "split": "dev",
+   "file": "shop/coupang_campaign.html",
+   "url": "https://www.coupang.com/np/campaigns/82",
+   "lists": [
+    {
+     "items": "//li[contains(@class,'ProductUnit_productUnit')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'ProductUnit_productName')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//strong[contains(@class,'Price_priceValue')]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": "(.//*[not(*)][re:test(.,'^[0-9]+%$')])[1]"
+      },
+      "reviews": {
+       "type": "reviews",
+       "xpath": "(.//*[not(*)][re:test(.,'^\\([0-9,]+\\)$')])[1]"
+      }
+     }
+    }
+   ]
+  },
+  "coupang_product": {
+   "split": "dev",
+   "file": "shop/coupang_product.html",
+   "url": "https://www.coupang.com/vp/products/6858666780?itemId=6372904621&vendorItemId=91660534185&",
+   "profile": {
+    "fields": {
+     "price": {
+      "type": "price",
+      "xpath": "(//div[contains(@class,'price-container')]//*[not(*)][re:test(.,'^[0-9,]+원$')])[1]"
+     },
+     "discount": {
+      "type": "percent",
+      "xpath": "(//div[contains(@class,'price-container')]//*[not(*)][re:test(.,'^[0-9]+%$')])[1]"
+     },
+     "reviews": {
+      "type": "reviews",
+      "xpath": "(//div[contains(@class,'prod-atf')]//*[not(*)][re:test(.,'^\\([0-9,]+\\)$')])[1]"
+     },
+     "배송비": {
+      "type": "shipping",
+      "xpath": "//*[not(*)][.='배송비']/following-sibling::*[1]"
+     }
+    }
+   }
+  },
+  "danawa_search": {
+   "split": "dev",
+   "file": "shop/danawa.html",
+   "url": "https://search.danawa.com/?query=x",
+   "lists": [
+    {
+     "items": "//li[contains(@class,'border-b')][.//a[contains(@class,'font-bold')]]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//p[contains(@class,'mb-2')]/a"
+      },
+      "price": {
+       "type": "price",
+       "xpath": "(.//*[re:test(.,'^[0-9,]+원$')])[1]"
+      }
+     }
+    }
+   ]
+  },
+  "mit_faculty": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/mit_faculty.html",
+   "url": "https://www.eecs.mit.edu/role/faculty/",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'people-entry')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "./h5/a"
+      },
+      "position": {
+       "type": "position",
+       "xpath": "./p[1]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": "./ul/li[re:test(.,'\\d{3}-\\d{4}')]"
+      },
+      "office": {
+       "type": "office",
+       "xpath": "./ul/li[starts-with(.,'Office')]"
+      },
+      "research": {
+       "type": "text",
+       "xpath": "./div[@class='people-research']//a"
+      }
+     }
+    }
+   ]
+  },
+  "princeton_faculty": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/princeton_faculty.html",
+   "url": "https://www.cs.princeton.edu/people/faculty",
+   "lists": [
+    {
+     "items": "//div[@class='custom_card']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//h3/a"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//div[@class='position' or @class='title']"
+      },
+      "research": {
+       "type": "text",
+       "xpath": ".//div[@class='research_areas']/a"
+      }
+     }
+    }
+   ]
+  },
+  "stanford_faculty": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/stanford_faculty.html",
+   "url": "https://www.cs.stanford.edu/people/faculty",
+   "lists": [
+    {
+     "items": "//article[contains(@class,'su-card')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//h3/a"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//div[@class='su-card__contents']/text()"
+      }
+     }
+    }
+   ]
+  },
+  "aladin_search": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/aladin_search.html",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=All&SearchWord=x",
+   "lists": [
+    {
+     "items": "//div[@class='ss_book_box']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[@class='bo3'])[1]"
+      },
+      "author": {
+       "type": "text",
+       "xpath": "(.//div[@class='ss_book_list']//li[a[contains(@href,'AuthorSearch')]])[1]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": "(.//span[@class='ss_p2'])[1]"
+      }
+     }
+    }
+   ]
+  },
+  "kyobo_search": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/kyobo_search.html",
+   "url": "https://search.kyobobook.co.kr/search?keyword=x",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'switch_prod_wrap')]//li[contains(@class,'prod_item')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//a[contains(@class,'prod_info')]//span[@id] | .//span[contains(@class,'prod_name')]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//span[contains(@class,'percent')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": "(.//span[@class='price']//span[@class='val'])[1]"
+      }
+     }
+    }
+   ],
+   "gold_note": "Corrected after the first held-out score: the first XPath also took a 15-book recommendation carousel; the gold is now the 20 search results only."
+  },
+  "11st_search": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/11st_search.html",
+   "url": "https://search.11st.co.kr/pc/total-search?kwd=x",
+   "lists": [
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[1]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[2]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[3]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[4]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[5]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[6]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[7]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[8]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[9]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[10]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[11]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[12]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[13]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[14]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    },
+    {
+     "items": "(//ul[contains(@class,'c-search-list__container')][count(li)>=3])[15]/li//div[contains(@class,'c-card-item ') or @class='c-card-item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'c-card-item__name')]//dd"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//dd[@class='c-card-item__price']"
+      }
+     }
+    }
+   ],
+   "gold_note": "Corrected after the first held-out score: the page has no single result list but 15 titled sections (plus an ad slider); the gold is now one list per section with >= 3 cards, instead of all 158 cards as one list."
+  },
+  "lotteon_search": {
+   "split": "dev",
+   "was": "heldout-1",
+   "file": "heldout/lotteon_search.html",
+   "url": "https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q=x",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'s-goods__info')]/..",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'s-goods-title')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//strong[contains(@class,'s-goods-price__final')]//*[re:test(.,'^[0-9,]+$')]"
+      }
+     }
+    }
+   ]
+  },
+  "berkeley_faculty": {
+   "split": "heldout2",
+   "url": "https://www2.eecs.berkeley.edu/Faculty/Lists/faculty.html",
+   "file": "heldout2/berkeley_faculty.html",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'cc-image-list__item ') or @class='cc-image-list__item']",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//h3/a"
+      },
+      "position": {
+       "type": "position",
+       "xpath": "(.//p/strong)[1]"
+      },
+      "research": {
+       "type": "text",
+       "xpath": ".//p/a[contains(@href,'/Research/Areas/')]"
+      }
+     }
+    }
+   ]
+  },
+  "uw_faculty": {
+   "split": "heldout2",
+   "url": "https://www.cs.washington.edu/people/faculty-members/",
+   "file": "heldout2/uw_faculty.html",
+   "lists": [
+    {
+     "items": "//a[starts-with(@aria-label,'Read the bio')]/ancestor::div[contains(@class,'e-con')][2]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//p[contains(@class,'elementor-heading-title')])[1]"
+      },
+      "position": {
+       "type": "position",
+       "xpath": "(.//p[contains(@class,'elementor-heading-title')])[2]"
+      }
+     }
+    }
+   ]
+  },
+  "cornell_faculty": {
+   "split": "heldout2",
+   "url": "https://www.cs.cornell.edu/directory",
+   "file": "heldout2/cornell_faculty.html",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'directory-card')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[@class='name']"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//div[@class='position-titles']/div"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      },
+      "research": {
+       "type": "text",
+       "xpath": ".//div[@class='card-content-group-subgroup'][div[@class='label']='Research Areas']/div[@class='item-content']"
+      }
+     }
+    }
+   ]
+  },
+  "wconcept_search": {
+   "split": "heldout2",
+   "url": "https://display.wconcept.co.kr/search?kwd=x",
+   "file": "heldout2/wconcept_search.html",
+   "lists": [
+    {
+     "items": "//div[contains(@class,'product-item')]",
+     "fields": {
+      "brand": {
+       "type": "text",
+       "xpath": ".//span[contains(@class,'text title')]"
+      },
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'text detail')]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": "(.//em[re:test(normalize-space(.),'^[0-9]+ ?%$')])[1]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[contains(@class,'final-price')]//strong"
+      },
+      "rating": {
+       "type": "rating",
+       "xpath": ".//em[contains(@class,'score')]"
+      },
+      "reviews": {
+       "type": "reviews",
+       "xpath": "(.//span[contains(@class,'cnt')][re:test(.,'^\\(')])[1]"
+      }
+     }
+    }
+   ]
+  },
+  "daangn_search": {
+   "split": "heldout2",
+   "url": "https://www.daangn.com/kr/search/buy-sell/?q=x",
+   "file": "heldout2/daangn_search.html",
+   "lists": [
+    {
+     "items": "//li[starts-with(@class,'_1k4kfb2')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//span[contains(@class,'t5Regular')])[1]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": "(.//span[contains(@class,'t5Bold')][re:test(.,'원$')])[1]"
+      }
+     }
+    }
+   ]
+  },
+  "bunjang_search": {
+   "split": "heldout2",
+   "url": "https://m.bunjang.co.kr/keywords/x",
+   "file": "heldout2/bunjang_search.html",
+   "lists": [
+    {
+     "items": "//a[starts-with(@class,'_container_tnuga')]",
+     "fields": {
+      "price": {
+       "type": "price",
+       "xpath": "./p[1]"
+      },
+      "name": {
+       "type": "name",
+       "xpath": "./p[2]"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,362 @@
+{
+ "about": "Demo oracle: per-site XPath rules that write the data-mr-* markup a site provider would have written (see annotate.py). Lists and fields are the hand-labelled, evaluated XPaths of scripts/board/gold.json, plus URL patterns and a few extra fields. Used only for these demo sites; everything else goes through the heuristic converter.",
+ "sites": [
+  {
+   "name": "cse.snu faculty",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/people/faculty/?(\\?.*)?$",
+   "lists": [
+    {
+     "name": "faculty",
+     "items": "//div[count(article)>=10]/article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "position": {
+       "type": "position",
+       "xpath": ".//p[contains(@class,'text-neutral-500')]"
+      },
+      "lab": {
+       "type": "lab",
+       "xpath": ".//a[contains(@href,'/research/labs/')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": ".//p[re:test(., '\\d{3,4}-\\d{4}')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    },
+    {
+     "name": "invited faculty",
+     "items": "//div[count(article)<10]/article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cse.snu faculty page",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/people/faculty/\\d+",
+   "profile": {
+    "title": "(//h3/span/span[contains(@class,'text-2xl')])[1]",
+    "fields": {
+     "office": {
+      "type": "office",
+      "xpath": "(//div[contains(@class,'break-all')]/p[re:test(.,'동')])[1]"
+     },
+     "phone": {
+      "type": "phone",
+      "xpath": "(//div[contains(@class,'break-all')]/p[re:test(.,'\\d{3,4}-\\d{4}')])[1]"
+     },
+     "email": {
+      "type": "email",
+      "xpath": "//a[starts-with(@href,'mailto:')]"
+     },
+     "url": {
+      "type": "url",
+      "xpath": "(//div[contains(@class,'break-all')]/a[starts-with(@href,'http')])[1]"
+     },
+     "research": {
+      "type": "research",
+      "xpath": "//article[h3[contains(.,'연구 분야')]]//li"
+     },
+     "education": {
+      "type": "education",
+      "xpath": "//article[h3[contains(.,'학력')]]//li"
+     },
+     "lab": {
+      "type": "lab",
+      "xpath": "(//a[contains(@href,'/research/labs/')])[1]"
+     },
+     "career": {
+      "type": "career",
+      "xpath": "//article[h3[contains(.,'경력')]]//li"
+     }
+    }
+   }
+  },
+  {
+   "name": "cse.snu emeritus",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/people/emeritus-faculty/?$",
+   "lists": [
+    {
+     "name": "emeritus",
+     "items": "//article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cse.snu staff",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/people/staff/?$",
+   "lists": [
+    {
+     "name": "staff",
+     "items": "//article",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//span[contains(@class,'font-bold')]"
+      },
+      "office": {
+       "type": "office",
+       "xpath": ".//p[contains(.,'동')]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": ".//p[re:test(., '\\d{3,4}-\\d{4}')]"
+      },
+      "email": {
+       "type": "email",
+       "xpath": ".//a[starts-with(@href,'mailto:')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cse.snu labs",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/research/labs/?$",
+   "lists": [
+    {
+     "name": "labs",
+     "items": "//li[contains(@class,'odd:bg-neutral-50')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "./span[1]//a"
+      },
+      "advisor": {
+       "type": "advisor",
+       "xpath": "./span[2]/a"
+      },
+      "office": {
+       "type": "office",
+       "xpath": "./span[3]"
+      },
+      "phone": {
+       "type": "phone",
+       "xpath": "./span[4]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cse.snu lab page",
+   "url": "^https://cse\\.snu\\.ac\\.kr/(ko|en)/research/labs/\\d+",
+   "profile": {
+    "fields": {
+     "office": {
+      "type": "office",
+      "xpath": "(//span[contains(.,'301동')])[1]"
+     },
+     "phone": {
+      "type": "phone",
+      "xpath": "(//span[contains(.,'880-')])[1]"
+     }
+    }
+   }
+  },
+  {
+   "name": "musinsa search",
+   "url": "^https://www\\.musinsa\\.com/search/goods",
+   "lists": [
+    {
+     "name": "products",
+     "items": "//div[starts-with(@class,'UIStyleComponents__UIItemContainer')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[contains(@href,'/products/')][normalize-space()])[last()]"
+      },
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "musinsa ranking",
+   "url": "^https://www\\.musinsa\\.com/main/[^/]+/ranking",
+   "lists": [
+    {
+     "name": "ranking",
+     "items": "//div[starts-with(@class,'UIMultiColumn__Wrap')]/div[starts-with(@class,'UIProductColumn__Wrap')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[contains(@href,'/products/')]//p | .//a[contains(@href,'/products/')]//span[contains(@class,'line-clamp')])[1]"
+      },
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//div[starts-with(@class,'UIProductColumn__Price')]//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//div[starts-with(@class,'UIProductColumn__Price')]//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "musinsa home",
+   "url": "^https://www\\.musinsa\\.com/main/[^/]+/recommend",
+   "lists": [
+    {
+     "name": "carousel 1",
+     "items": "(//section[starts-with(@class,'UICarouselTwoRow__Wrap')])[1]//div[starts-with(@class,'UICarouselExternal__RowItem')]/div[starts-with(@class,'UIProductCarousel__Wrap')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[contains(@href,'/products/')][normalize-space()])[last()]"
+      },
+      "brand": {
+       "type": "text",
+       "xpath": "(.//a[contains(@href,'/brand/')])[1]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": ".//span[re:test(.,'^[0-9]+%$')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    },
+    {
+     "name": "carousel 2",
+     "items": "(//section[starts-with(@class,'UICarouselTwoRow__Wrap')])[2]//div[starts-with(@class,'UICarouselExternal__RowItem')]/div[starts-with(@class,'UIProductCarousel__Wrap')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": "(.//a[contains(@href,'/products/')][normalize-space()])[last()]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//span[re:test(.,'^[0-9,]+원$')]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "musinsa product",
+   "url": "^https://www\\.musinsa\\.com/products/\\d+",
+   "profile": {
+    "fields": {
+     "price": {
+      "type": "price",
+      "xpath": "(//div[starts-with(@class,'FixedArea__Container')]//span[re:test(.,'^[0-9,]+원$')])[1]"
+     },
+     "reviews": {
+      "type": "reviews",
+      "xpath": "//div[starts-with(@class,'ReviewSummary__Wrap')]//span[contains(.,'후기')]"
+     },
+     "품번": {
+      "type": "text",
+      "xpath": "//dt[.='품번']/following-sibling::dd[1]"
+     },
+     "시즌": {
+      "type": "text",
+      "xpath": "//dt[.='시즌']/following-sibling::dd[1]"
+     },
+     "누적판매": {
+      "type": "popularity",
+      "xpath": "//dt[.='누적판매']/following-sibling::dd[1]"
+     }
+    }
+   }
+  },
+  {
+   "name": "coupang campaign",
+   "url": "^https://www\\.coupang\\.com/np/(campaigns|categories)/\\d+",
+   "lists": [
+    {
+     "name": "products",
+     "items": "//li[contains(@class,'ProductUnit_productUnit')]",
+     "fields": {
+      "name": {
+       "type": "name",
+       "xpath": ".//div[contains(@class,'ProductUnit_productName')]"
+      },
+      "price": {
+       "type": "price",
+       "xpath": ".//strong[contains(@class,'Price_priceValue')]"
+      },
+      "discount": {
+       "type": "percent",
+       "xpath": "(.//*[not(*)][re:test(.,'^[0-9]+%$')])[1]"
+      },
+      "reviews": {
+       "type": "reviews",
+       "xpath": "(.//*[not(*)][re:test(.,'^\\([0-9,]+\\)$')])[1]"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "coupang product",
+   "url": "^https://www\\.coupang\\.com/vp/products/\\d+",
+   "profile": {
+    "fields": {
+     "price": {
+      "type": "price",
+      "xpath": "(//div[contains(@class,'price-container')]//*[not(*)][re:test(.,'^[0-9,]+원$')])[1]"
+     },
+     "discount": {
+      "type": "percent",
+      "xpath": "(//div[contains(@class,'price-container')]//*[not(*)][re:test(.,'^[0-9]+%$')])[1]"
+     },
+     "reviews": {
+      "type": "reviews",
+      "xpath": "(//div[contains(@class,'prod-atf')]//*[not(*)][re:test(.,'^\\([0-9,]+\\)$')])[1]"
+     },
+     "배송비": {
+      "type": "shipping",
+      "xpath": "//*[not(*)][.='배송비']/following-sibling::*[1]"
+     }
+    }
+   }
+  }
+ ]
+}

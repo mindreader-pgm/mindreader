@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="620" viewBox="0 0 680 620" role="img" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Plate diagram of the MindReader need model</title>
+<desc>A site plate contains a trial plate. Inside a trial, the latent search mode Z follows a Markov chain. An attribute plate contains an item plate: the cell-open counts O(a, j) give the attribute features phi(a), and a softmax over all attributes, weighted by the current mode, produces the observed attribute A. In the adaptive variant, statistics of the site's earlier users, outside the trial plate, are added to the features.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#2C2C2A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="680" height="620" rx="12" fill="#FFFFFF"/>
+
+<rect x="120" y="28" width="440" height="36" rx="4" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="340" y="46" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#2C2C2A">Global parameters θ = (w, δₖ, T, p₀), shared by all sites</text>
+
+<g fill="none" stroke="#888780" stroke-width="1">
+<rect x="20" y="80" width="640" height="482" rx="10"/>
+<rect x="40" y="150" width="600" height="330" rx="8"/>
+<rect x="60" y="230" width="270" height="230" rx="6"/>
+<rect x="80" y="250" width="230" height="92" rx="6"/>
+</g>
+<g font-size="12" fill="#5F5E5A" text-anchor="end" dominant-baseline="central">
+<text x="648" y="546">site s = 1…S</text>
+<text x="628" y="466">trial n = 1…Nₛ</text>
+<text x="320" y="446">attribute a = 1…Kₛ</text>
+<text x="300" y="328">item j = 1…J</text>
+</g>
+
+<g fill="none" stroke="#2C2C2A" stroke-width="1.5">
+<line x1="446" y1="195" x2="532" y2="195" marker-end="url(#arrow)"/>
+<line x1="560" y1="221" x2="560" y2="368" marker-end="url(#arrow)"/>
+<line x1="338" y1="284" x2="266" y2="284" marker-end="url(#arrow)"/>
+<line x1="180" y1="304" x2="180" y2="376" marker-end="url(#arrow)"/>
+<line x1="268" y1="398" x2="530" y2="398" marker-end="url(#arrow)"/>
+</g>
+<line x1="180" y1="494" x2="180" y2="422" stroke="#BA7517" stroke-width="1.5" fill="none" marker-end="url(#arrow-amber)"/>
+<text x="432" y="418" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">softmax over the attributes</text>
+
+<g fill="#EEEDFE" stroke="#534AB7" stroke-width="1">
+<circle cx="420" cy="195" r="24"/>
+<circle cx="560" cy="195" r="24"/>
+</g>
+<g font-size="14" font-weight="500" fill="#3C3489" text-anchor="middle" dominant-baseline="central">
+<text x="420" y="195">Zₜ₋₁</text>
+<text x="560" y="195">Zₜ</text>
+</g>
+
+<g fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8">
+<rect x="96" y="266" width="168" height="36" rx="4"/>
+<rect x="96" y="380" width="168" height="36" rx="4"/>
+<rect x="340" y="266" width="196" height="36" rx="4"/>
+</g>
+<g font-size="12" fill="#2C2C2A" text-anchor="middle" dominant-baseline="central">
+<text x="180" y="284">Oₜ(a, j): opens of the cell</text>
+<text x="180" y="398">φₜ(a): attribute features</text>
+<text x="438" y="284">earlier acquisitions (j, a)₁…ₜ₋₁</text>
+</g>
+
+<circle cx="560" cy="398" r="26" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+<text x="560" y="398" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#085041">Aₜ</text>
+
+<rect x="80" y="496" width="200" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="1"/>
+<text x="180" y="512" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#633806">Sₛ: earlier users' statistics</text>
+<text x="180" y="530" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#854F0B">adaptive variant only</text>
+
+<g font-size="12" fill="#2C2C2A" dominant-baseline="central">
+<circle cx="40" cy="594" r="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/><text x="54" y="594">latent search mode</text>
+<circle cx="196" cy="594" r="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/><text x="210" y="594">observed attribute</text>
+<rect x="344" y="586" width="16" height="16" rx="3" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/><text x="368" y="594">deterministic</text>
+<rect x="470" y="586" width="16" height="16" rx="3" fill="#FAEEDA" stroke="#BA7517" stroke-width="1"/><text x="494" y="594">adaptive variant only</text>
+</g>
+</svg>
