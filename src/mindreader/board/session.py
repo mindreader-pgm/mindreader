@@ -14,20 +14,20 @@ public information-search datasets (mindreader.infosearch), so the site-general 
 
 from __future__ import annotations
 
-import pickle
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 
+from mindreader.infosearch import store
 from mindreader.infosearch.data import Trial
 from mindreader.infosearch.models import Batch
 
 from .extract import GOOD_COVER, Board, Column
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MODELS = ROOT / "outputs" / "infosearch_dev_models.pkl"
+DEFAULT_MODEL = ROOT / "models" / "m3.json"  # the fitted model shipped with the repository
 NOT_A_NEED = {"name", "image"}  # titles and photos identify an item; they are not looked up
 
 
@@ -38,11 +38,11 @@ def attr_name(col: Column) -> str | None:
 
 
 def load_model(path: Path | str | None = None, name: str = "M3"):
-    path = Path(path or DEFAULT_MODELS)
+    """The shipped model, a .json model file, or the model `name` in a training pickle."""
+    path = Path(path or DEFAULT_MODEL)
     if not path.exists():
-        raise FileNotFoundError(f"{path} not found: run scripts/model/train.py first")
-    with open(path, "rb") as fh:
-        return pickle.load(fh)["pooled"][name]
+        raise FileNotFoundError(f"{path} not found")
+    return store.load(path, name)
 
 
 @dataclass

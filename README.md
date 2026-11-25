@@ -19,6 +19,130 @@ Jeong).
 4. **Promotion.** An attribute with probability ≥ 0.25 is highlighted on every item, or
    fetched from the items' own pages and inserted under each item.
 
+## System
+
+```
+web page in Chrome
+   │  demo/extension/content.js    stamps elements with ids, watches looks at cells
+   │  demo/extension/background.js relays calls, one session per tab
+   ▼
+demo/server.py (127.0.0.1:8765)
+   ├─ board/extract.py, annotate.py   page → boards (items × attributes)
+   ├─ board/session.py                merges the boards of a visit, records the looks
+   └─ infosearch/models.py            P(next attribute | looks so far)
+   │
+   ▼
+content.js promotes the predicted attribute in the page
+```
+
+### Page → board
+
+A board is a list of items, a list of attribute columns, and for every cell the ids of the
+page elements that show it, so that a click or a hover can be mapped back to a cell. Boards
+come from three sources, tried in this order:
+
+1. **Markup in the page.** The page states its items and fields with schema.org microdata
+   (`itemscope`, `itemprop`) or with the attributes below.
+2. **Site rules.** For the demo sites, `src/mindreader/board/sites.json` holds XPath rules
+   that write that markup into the page, as the site's provider would have.
+3. **Heuristics.** For any other page, sibling elements with the same tag and a similar
+   layout are taken as the items of a list, and their values are aligned into columns by their
+   position inside the item and by what they look like (e-mail, phone, price, ...). An item's
+   own page is read as labelled sections plus contact values.
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `data-mr-item="<list>"` | each item | items of one list share the value |
+| `data-mr-key="<id or path>"` | item (optional) | the item's identity across pages; default is its own link |
+| `data-mr-field="<attribute>"` | field element | the attribute this element shows |
+| `data-mr-type="<type>"` | field (optional) | column type (email, phone, price, ...); default is guessed from the value |
+| `data-mr-profile="<key>"` | root of an item's own page | fields outside any list belong to this item |
+
+```html
+<article data-mr-item="faculty">
+  <a href="/people/1"><span data-mr-field="name" data-mr-type="name">Hong Gildong</span></a>
+  <p data-mr-field="phone">(02) 000-0000</p>
+  <a data-mr-field="email" href="mailto:hong@example.edu">hong@example.edu</a>
+</article>
+```
+
+Column types are labels for people and for matching columns across pages. The need model
+does not see them.
+
+### Session
+
+The server keeps one session per browser tab and merges the boards of every page visited:
+
+- an item is identified by the path of its own page, so a professor in the list and that
+  professor's page are the same item;
+- an attribute is identified by its column type, or by the page's label for free-text columns;
+- names and photos identify an item and are not treated as something looked up.
+
+Each look is stored as an acquisition (item, attribute); an immediate repeat on the same cell
+counts once.
+The acquisitions so far form a trial in the format of the training data, and the model
+returns a distribution over the session's attributes. The same thing from Python:
+
+```python
+from mindreader.board.session import Session, load_model
+
+s = Session(load_model())                          # models/m3.json
+s.attrs = ["position", "lab", "phone", "email"]    # the board's columns, in display order
+s.items = {f"/people/{i}": i for i in range(8)}    # eight people on the board
+s.observe("/people/0", "email")
+s.observe("/people/1", "email")
+s.observe("/people/2", "email")
+print(s.predict())  # email 0.76, position 0.11, lab 0.07, phone 0.06
+```
+
+The probability of e-mail goes 0.21 → 0.47 → 0.65 → 0.76 over the three looks.
+
+### Server
+
+`demo/server.py` listens on 127.0.0.1 only. All calls are JSON POST except `/health`.
+
+| Path | Body | Returns |
+|---|---|---|
+| `/extract` | `{session, url, html}` | the page's boards, the attribute of each column, the state |
+| `/observe` | `{session, item, attr, event, url}` | the state |
+| `/state` | `{session}` | the state |
+| `/reset` | `{session}` | drops the session |
+| `/health` (GET) | | model name and number of sessions |
+
+The state holds the predicted distribution, the two attributes to promote, and the recent
+looks. Options: `--port`, `--model-file` (another model), `--save-dom DIR` (keep every page
+the extension sends, for developing the converter; such pages can contain personal data).
+
+### Extension
+
+| Event | Counted as a look |
+|---|---|
+| click inside a cell | yes |
+| copying text that starts inside a cell | yes |
+| pointer resting on a cell for 1 s (moving less than 12 px) | yes; passing over a cell does not count |
+| click on a promoted value in the panel | yes |
+| click on an item's name or photo | logged only |
+
+An attribute is promoted once at least one look has been recorded and the model gives it
+probability ≥ 0.25:
+
+- if the attribute is on the cards already, its cell is outlined and tinted on every card and
+  the other fields are dimmed; the layout is not changed;
+- if it is only on the items' own pages, those pages are fetched (3 at a time, at most 60,
+  each once per tab) and the value is inserted under each item's name;
+- a small panel shows what is promoted, and expanded, the model's distribution.
+
+Switching the extension off removes what it inserted and restores the styles.
+
+### Adding a site
+
+1. Save a page (`--save-dom`, or the browser's save).
+2. Find XPaths for the items and their fields with
+   `uv run python -I scripts/board/label.py PAGE.html ITEMS_XPATH name=FIELD_XPATH ...`.
+3. Add a rule to `sites.json` and the address to `matches` in `demo/extension/manifest.json`.
+4. Add the page to `scripts/board/gold.json` and check it with
+   `uv run python -I scripts/board/evaluate.py --oracle`.
+
 ## Model
 
 ![Plate diagram of the need model](docs/model.svg)
@@ -51,17 +175,74 @@ deviations `δ_k`.
 - **Learning:** MAP-EM. The E-step is forward-backward; the M-step is closed-form for `p0`
   and `T` and L-BFGS for the weights.
 - **Prediction:** forward filtering, then one step ahead.
-- **Adaptive variant** (`scripts/model/adapt.py`, amber in the figure): statistics of the
-  site's earlier users `S_s` and of the person's own earlier trials are added to the
-  features. It also has a per-site offset on `w` and a transition that carries the mode from
-  one trial of a person to the next; these two are not drawn.
 
 Code: `src/mindreader/infosearch/models.py`.
 
+### Features
+
+Each feature is computed for every candidate attribute (row) before each step, from the
+earlier acquisitions of the trial only. "Last" is the attribute acquired at the previous step.
+
+| Feature | Value for a candidate attribute |
+|---|---|
+| `last` | 1 if it is the last attribute |
+| `complete` | 1 if its cell has been opened for every item |
+| `reopened` | 1 if one of its cells has been opened more than once |
+| `logcnt` | log(1 + times acquired / number of items) |
+| `rec2`, `rec34`, `rec5` | 1 if it was last acquired 2, 3–4, or 5 or more steps ago |
+| `next_row`, `prev_row` | 1 if it is the row directly below / above the last one |
+| `near2` | 1 if it is two rows away from the last one |
+| `below` | 1 if it is anywhere below the last one |
+| `first_unseen_below` | 1 if it is the first row below the last one not acquired yet |
+| `first_unseen_top` | 1 if it is the first row from the top not acquired yet |
+| `relpos`, `top` | its position on the board (0 at the top, 1 at the bottom); 1 if it is the top row |
+| `t0_relpos`, `t0_top` | the same two, non-zero only at the first step of a trial |
+| `partial_multi` | 1 if it has been opened for some items but not all (boards with several items) |
+| `last_partial_multi` | 1 if it is the last attribute and still open for only some items |
+
+A mode is a set of weights on these features. In the fitted model one mode stays on the
+attribute or moves to an adjacent row (large weights on `last`, `next_row`, `prev_row` and
+`partial_multi`), and another continues the attribute just opened for only some items
+(`last_partial_multi`) and avoids attributes that are fully open (`complete`). Modes persist:
+the diagonal of `T` is 0.77, 0.94 and 0.89.
+
+### Adaptive variant
+
+The model above knows nothing about the site or the person. The adaptive variant
+(`M3h+c+hist`, `models/adaptive.json`) adds three things and keeps the same latent structure.
+Its shared parameters are still fixed at prediction time.
+
+| Addition | What it does |
+|---|---|
+| Site offset | the weights on a site are `w + u_s`, with an L2 penalty (λ = 100) on `u_s`. Modes, `T` and `p0` stay shared. A site without an offset uses `w`. |
+| Carry-over | a second transition matrix `B` links the mode at the end of one trial to the start of the same person's next trial, in place of a reset to `p0`. Used where the order of trials is recorded. |
+| History features | nine more features (amber in the figure), below. |
+
+The history features are log probabilities of the candidate attribute under simple counts:
+
+| Counts from | Features | Statistics |
+|---|---|---|
+| the site's earlier users | 3 | transition from the last attribute, first acquisition of a trial, overall frequency |
+| the person's earlier trials | 3 | the same three (zero when the person has no earlier trial) |
+| the person's earlier trials, divided by 1 + their number | 3 | the same three, so the weights can learn how trust in a short history should grow |
+
+How it was fit, on the fit split only: M3 was first run to convergence, the site offsets were
+added and fit, then `B` and the history features were added with zero weights (so predictions
+start unchanged) and EM was run to convergence again. For participants in the fit split the
+site counts leave out their own trials, so that training sees what a new person would see.
+The choices along the way (λ, the form of the history features) were made on the dev split.
+
+On a new site nothing shared is refit. The site's offset is fit on its earlier users with
+every other parameter held fixed, the site counts are taken from those users, and a person's
+counts build up as they use the site (`src/mindreader/infosearch/holdout.py`). On the unseen
+site in the results below, five earlier users were enough to reach 0.82 attr@2.
+
 ## Results
 
-Metric: attr@2, the share of acquisitions whose attribute is in the model's top 2. Each split
-was scored once.
+Metric: attr@2, the share of acquisitions whose attribute is in the model's top 2. Participants
+are split by hash into fit (60%), dev (20%) and test (20%), so nobody is in two splits.
+Confidence intervals are bootstrap intervals over participants. The test split and the unseen
+site were each scored once.
 
 | Setting | Per-site Markov chain | MindReader | Difference [95% CI] |
 |---|---|---|---|
@@ -77,10 +258,28 @@ was scored once.
 
 ### Comparison with LLMs (exploratory)
 
-How it was run: 1,200 steps were sampled from the dev split (300 per dataset, fixed seed). At
-each step the LLM returns the two attributes it expects next, and the need models are scored
-on the same steps. One prompt was used throughout; the conditions differ only in what it
-contains.
+Claude models were given the same prediction task through the Anthropic API
+(`src/mindreader/infosearch/llm.py`, `scripts/model/llm_baseline.py`).
+
+- **Steps.** 1,200 steps were sampled from the dev split, 300 per dataset, uniformly over
+  steps with a fixed seed. Every model and condition is scored on these same steps.
+- **Request.** One request per step. A fixed system prompt says that the task is to predict
+  which attribute a person opens next on a board of hidden cells, and that nothing is known
+  of the person's goal beyond the board's one-line description. The user message is the prompt below. The answer is constrained to a JSON
+  list of attribute ids by a structured-output schema, so only the final answer is read and
+  any reasoning before it is ignored.
+- **Models and effort.** Haiku 5.5 and Sonnet 5.5 at reasoning effort low and high, Opus 5.5
+  at low. Sampling parameters cannot be set, so answers are not deterministic: every answer
+  was cached and the cached run is the one reported. Each setting was run once.
+- **Scoring.** attr@1 and attr@2 from the returned ranking. If fewer than two valid ids come
+  back, the unranked attributes tie and get the expected credit of a random pick, as ties do
+  for the need models. Differences are paired by step, with a participant bootstrap.
+- **What was not tuned.** The prompt of condition A was written before any request and never
+  changed. The sections for earlier trials and other users were added after A had been run;
+  they were written once, with the amounts (5 trials, 10 users) fixed in advance, and not
+  revised after their results.
+
+The conditions differ only in what the prompt contains.
 
 | Condition | The LLM is shown |
 |---|---|
@@ -88,6 +287,37 @@ contains.
 | B | A + the person's 5 most recent earlier trials |
 | C | A + one trial each of 10 other users of the site |
 | D | A + both |
+
+Earlier trials and other users' trials are taken only from boards with the same row layout
+and are written as id sequences. The 10 other users are drawn once per layout from the fit
+split and reused for every step; carbon boards have no earlier trials. A prompt in condition
+D looks like this (shortened):
+
+```
+The person is choosing between two hotels.
+Options (columns): 2 (o1, o2)
+Attributes (rows), top to bottom:
+a1 price
+a2 location
+a3 services
+a4 facilities
+a5 cleanliness
+
+How 10 other people searched this same board, one line per person, cells in the order they opened them:
+- o2/a1 o1/a1 o2/a4 o1/a4 o2/a5 o1/a5 o1/a3 o2/a3 o2/a2 o1/a2
+- ...
+
+The 3 most recent earlier boards of this person (same layout, other contents), oldest first:
+- o1/a5 o1/a4
+- ...
+
+Cells opened so far, in order:
+1. o1 / a1 price
+2. o2 / a1 price
+3. o1 / a4 facilities
+
+Return the 2 attribute ids most likely to be opened next, most likely first.
+```
 
 Macro attr@2 (low / high = reasoning effort):
 
@@ -127,6 +357,10 @@ earlier trials; the site's counts are kept). LLM times are wall-clock per API ca
 network and with 8 requests in flight; ranges are across conditions A–D, and the 95th
 percentile is the slowest condition's.
 
+In all, 21,600 requests were made for about $22. No request was refused. Five answers, all
+from Sonnet at low effort in conditions C and D, ran into the output limit and were scored as
+empty; one other answer was an empty list. At most 8 invalid ids came back per 1,200 answers.
+
 Earlier in the project the proposal's original model, an HMM over a site graph, was evaluated
 on Mind2Web and in a simulated overview–detail environment. It beat a Markov baseline on
 next-element prediction but not a simple recency rule on interface cost, which led to the
@@ -142,6 +376,9 @@ demo/              browser demo (provisional)
 src/mindreader/    library
   board/             web page → board, and the browsing session
   infosearch/        the need model, dataset loaders, adaptation to a new site
+models/            fitted models (JSON)
+  m3.json            the model the demo uses; needs no data from the site
+  adaptive.json      the adaptive variant
 scripts/
   board/             run and evaluate the converter
   model/             train and evaluate the model
@@ -160,9 +397,14 @@ uv sync
 uv run pytest
 ```
 
-Training needs the extra readers and four public process-tracing datasets, which are not
-redistributed. Download them from OSF into `data/raw/infosearch/` (the sources are described
-at the top of `src/mindreader/infosearch/data.py`):
+That is enough to run the demo: the fitted models are in `models/`. Their parameters are fixed
+at prediction time. Nothing is trained while the demo runs; what changes with use is the
+input (the cells opened so far, and for the adaptive variant the counts from earlier trials
+and earlier users).
+
+Retraining is optional. It needs the extra readers and four public process-tracing datasets,
+which are not redistributed. Download them from OSF into `data/raw/infosearch/` (the sources
+are described at the top of `src/mindreader/infosearch/data.py`):
 
 ```
 hotel_7a2hu/exp1_data.RData            osf.io/7a2hu
@@ -179,8 +421,8 @@ uv sync --extra train
 uv run python -I scripts/model/train.py --ks 3 --no-lodo
 ```
 
-This takes about 20 minutes and writes `outputs/infosearch_dev_models.pkl`, the file the demo
-server loads.
+This takes about 20 minutes and writes `outputs/infosearch_dev_models.pkl`. To serve a model
+you trained, pass it to the server with `--model-file`.
 
 ## Demo (provisional)
 
@@ -192,7 +434,7 @@ The demo is a working prototype, not a finished product. See the caveats below.
    uv run python demo/server.py
    ```
 
-   To use a model file stored elsewhere, add `--models-pkl PATH`.
+   It loads `models/m3.json`. To use another model, add `--model-file PATH`.
 
 2. Load the extension: open `chrome://extensions`, turn on **Developer mode**, choose
    **Load unpacked** and select `demo/extension/`.

@@ -8,8 +8,8 @@
 
 A fixed random sample of steps is drawn per dataset from the dev split. The LLM is asked for
 the two most likely next attributes at each of them; uniform, the per-dataset Markov chain,
-the pooled models from --models-pkl (R, M3) and the adaptive model from --adaptive-pkl are
-scored on exactly those steps.
+M3 and the adaptive model shipped in models/ are scored on exactly those steps (--models-pkl
+and --adaptive-pkl take training pickles instead; a pickle also adds R).
 
 What the LLM is shown besides the current trial:
     --history N    the person's N most recent earlier trials on the same board layout
@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from mindreader.infosearch import store
 from mindreader.infosearch.data import load_all, split_of
 from mindreader.infosearch.llm import (
     DEFAULT_MODEL,
@@ -55,7 +56,9 @@ from mindreader.infosearch.models import (
     with_history_features,
 )
 
-OUT = Path(__file__).resolve().parents[2] / "outputs"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "outputs"
+MODELS = ROOT / "models"
 DOMAIN = {"hotel": "hotel", "carbon_milk": "carbon", "carbon_bread": "carbon", "tax": "tax"}
 POOLED = ("R", "M3")
 ADAPTIVE = "M3h+c+hist"
@@ -177,8 +180,10 @@ def main():
     ap.add_argument("--history", type=int, default=0, help="earlier trials of the person shown")
     ap.add_argument("--examples", type=int, default=0, help="other people's trials shown")
     ap.add_argument("--datasets", nargs="+", default=sorted(DOMAIN), choices=sorted(DOMAIN))
-    ap.add_argument("--models-pkl", type=Path, default=OUT / "infosearch_dev_models.pkl")
-    ap.add_argument("--adaptive-pkl", type=Path, help=f"pickled dict holding '{ADAPTIVE}'")
+    ap.add_argument("--models-pkl", type=Path,
+                    help="training pickle with R and M3 (default: models/m3.json, M3 only)")
+    ap.add_argument("--adaptive-pkl", type=Path,
+                    help=f"model file or pickle holding '{ADAPTIVE}' (default: models/adaptive.json)")
     ap.add_argument("--limit", type=int, default=None, help="max new API calls this run")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true")
@@ -235,17 +240,18 @@ def main():
 
     preds = {"uniform": {d: Uniform().predict(ev[d]) for d in args.datasets},
              "markov": {d: Markov().fit(fit[d]).predict(ev[d]) for d in args.datasets}}
-    if args.models_pkl.exists():
+    if args.models_pkl:  # a training pickle: R and M3
         with open(args.models_pkl, "rb") as fh:
             pooled = pickle.load(fh)["pooled"]
         for name in POOLED:
             if name in pooled:
                 preds[name] = {d: pooled[name].predict(ev[d]) for d in args.datasets}
-    else:
-        print(f"{args.models_pkl} not found: R and M3 are left out (run scripts/model/train.py)")
-    if args.adaptive_pkl:
-        with open(args.adaptive_pkl, "rb") as fh:
-            adaptive = pickle.load(fh)[ADAPTIVE]
+    else:  # the models shipped with the repository
+        m3 = store.load(MODELS / "m3.json")
+        preds["M3"] = {d: m3.predict(ev[d]) for d in args.datasets}
+    adaptive_file = args.adaptive_pkl or MODELS / "adaptive.json"
+    if adaptive_file.exists():
+        adaptive = store.load(adaptive_file, ADAPTIVE)
         preds[ADAPTIVE] = {}
         for d in args.datasets:  # site statistics from fit, the person's own earlier trials
             chained = chain_by_subject(with_history_features(ev[d], fit[d], None))

@@ -130,11 +130,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--model", default="M3")
-    ap.add_argument("--models-pkl", type=Path)
+    ap.add_argument("--model-file", "--models-pkl", dest="model_file", type=Path,
+                    help="a .json model file or a training pickle (default: models/m3.json)")
     ap.add_argument("--snapshots", type=Path)
     ap.add_argument("--save-dom", type=Path, help="save each page the extension sends here")
     args = ap.parse_args()
-    model = load_model(args.models_pkl, args.model)
+    model = load_model(args.model_file, args.model)
     model.name = args.model
     app = create_app(model, args.snapshots, save_dom=args.save_dom)
     print(f"MindReader server on http://127.0.0.1:{args.port} (model {args.model})")
